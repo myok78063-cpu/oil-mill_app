@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>ဆီစက် အမြတ်တွက်စက်</title>
+<style>
+:root{font-family:system-ui,"Noto Sans Myanmar",sans-serif;color:#17231d;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0}header{background:#176b45;color:white;padding:18px 16px}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+button{border:0;border-radius:10px;padding:11px 14px;background:#176b45;color:white;font-weight:650}
+.tabs button{background:#dfeae3;color:#174b34;white-space:nowrap}.tabs button.active{background:#176b45;color:white}
+.card{background:white;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #173b2610}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:#42564a;margin:8px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;background:white}
+.full{grid-column:1/-1}.result{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{background:#edf5ef;padding:12px;border-radius:10px}.metric small{display:block;color:#53665a}.metric b{font-size:18px;overflow-wrap:anywhere}
+.good{color:#087443}.bad{color:#b42318}.muted{color:#617167;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e4ebe6;text-align:left}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary{background:#e6eee8;color:#174b34}
+[hidden]{display:none!important}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.result{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>ဆီစက် အမြတ်တွက်စက်</h1><p>မြေပဲ • နှမ်း • ပဲပုပ် | နေ့စဉ် ကုန်ကျစရိတ်နှင့် အမြတ်တွက်ရန်</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="calc">တွက်ချက်ရန်</button>
+<button data-tab="yield">အထွက်နှုန်းပြင်ရန်</button>
+<button data-tab="history">မှတ်တမ်း</button>
+</div>
+<section id="calc">
+<div class="card"><h2>ကုန်ကြမ်းနှင့် ရောင်းဈေး</h2><div class="grid">
+<div><label>ကုန်ကြမ်းအမျိုးအစား</label><select id="material"><option>မြေပဲ</option><option>နှမ်း</option><option>ပဲပုပ်</option></select></div>
+<div><label>ကုန်ကြမ်း အလေးချိန် (ပိဿာ)</label><input id="weight" type="number" value="100" min="0"></div>
+<div><label>ကုန်ကြမ်းဝယ်ဈေး (ကျပ်/ပိဿာ)</label><input id="rawPrice" type="number" value="5000"></div>
+<div><label>ဆီရောင်းဈေး (ကျပ်/ပိဿာ)</label><input id="oilPrice" type="number" value="12000"></div>
+<div><label>ဖတ်ရောင်းဈေး (ကျပ်/ပိဿာ)</label><input id="cakePrice" type="number" value="2500"></div>
+<div><label>လိုချင်သော အမြတ် (ကျပ်)</label><input id="target" type="number" value="100000"></div>
+</div></div>
+<div class="card"><h2>အခြားကုန်ကျစရိတ်</h2><div class="grid">
+<div><label>အလုပ်သမားခ</label><input id="labor" type="number" value="0"></div>
+<div><label>မီတာယူနစ်</label><input id="units" type="number" value="0"></div>
+<div><label>မီတာခ (တစ်ယူနစ်)</label><input id="unitRate" type="number" value="0"></div>
+<div><label>ဒီဇယ်ဖိုး</label><input id="diesel" type="number" value="0"></div>
+<div><label>သယ်ယူပို့ဆောင်ခ</label><input id="transport" type="number" value="0"></div>
+<div><label>ထုပ်ပိုးခ</label><input id="packing" type="number" value="0"></div>
+<div><label>ပြုပြင်ထိန်းသိမ်းခ</label><input id="repair" type="number" value="0"></div>
+<div><label>အခြား</label><input id="other" type="number" value="0"></div>
+</div><div class="actions"><button onclick="calculate()">အမြတ်တွက်မယ်</button><button class="secondary" onclick="saveRecord()">မှတ်တမ်းသိမ်းမယ်</button></div></div>
+<div class="card"><h2>တွက်ချက်မှုရလဒ်</h2><div class="result">
+<div class="metric"><small>ဆီထွက်မည့်ပမာဏ</small><b id="oilOut">-</b></div>
+<div class="metric"><small>ဖတ်ထွက်မည့်ပမာဏ</small><b id="cakeOut">-</b></div>
+<div class="metric"><small>စုစုပေါင်းဝင်ငွေ</small><b id="revenue">-</b></div>
+<div class="metric"><small>စုစုပေါင်းကုန်ကျစရိတ်</small><b id="cost">-</b></div>
+<div class="metric"><small>ခန့်မှန်းအမြတ်/အရှုံး</small><b id="profit">-</b></div>
+<div class="metric"><small>အမြတ်မရှုံး အများဆုံးဝယ်ဈေး</small><b id="breakEven">-</b></div>
+<div class="metric full"><small>သတ်မှတ်အမြတ်ရရန် အများဆုံးကုန်ကြမ်းဝယ်ဈေး</small><b id="maxPrice">-</b></div>
+</div><p class="muted">မှတ်ချက် - အထွက်နှုန်းများသည် စတင်အသုံးပြုရန် နမူနာသာဖြစ်သည်။ ကိုယ့်ဆီစက်၏ အမှန်တကယ် စမ်းသပ်အထွက်နှုန်းဖြင့် ပြင်ဆင်ပါ။</p></div>
+</section>
+<section id="yield" hidden><div class="card"><h2>ကုန်ကြမ်းအလိုက် အထွက်နှုန်း (%)</h2><p class="muted">ဆီနှင့်ဖတ် ရာခိုင်နှုန်းကို ကိုယ့်စက်၏ တကယ့်ရလဒ်အတိုင်း ပြင်ပါ။</p><table><tr><th>အမျိုးအစား</th><th>ဆီ %</th><th>ဖတ် %</th></tr>
+<tr><td>မြေပဲ</td><td><input id="ypOil" type="number" value="35"></td><td><input id="ypCake" type="number" value="62"></td></tr>
+<tr><td>နှမ်း</td><td><input id="seOil" type="number" value="38"></td><td><input id="seCake" type="number" value="58"></td></tr>
+<tr><td>ပဲပုပ်</td><td><input id="soOil" type="number" value="18"></td><td><input id="soCake" type="number" value="78"></td></tr></table><button style="margin-top:12px" onclick="saveYields()">အထွက်နှုန်းသိမ်းမယ်</button></div></section>
+<section id="history" hidden><div class="card"><h2>နေ့စဉ်မှတ်တမ်း</h2><div class="actions"><button onclick="exportCSV()">CSV ထုတ်မယ်</button><button class="secondary" onclick="clearHistory()">မှတ်တမ်းဖျက်မယ်</button></div><div id="records"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), n=id=>Number($(id).value)||0, fmt=x=>Math.round(x).toLocaleString('en-US')+' ကျပ်';
+let last=null;
+const defaults={မြေပဲ:[35,62],နှမ်း:[38,58],ပဲပုပ်:[18,78]};
+function getYields(){return JSON.parse(localStorage.getItem('millYields')||'null')||defaults}
+function saveYields(){let y={မြေပဲ:[n('ypOil'),n('ypCake')],နှမ်း:[n('seOil'),n('seCake')],ပဲပုပ်:[n('soOil'),n('soCake')]};localStorage.setItem('millYields',JSON.stringify(y));alert('အထွက်နှုန်း သိမ်းပြီးပါပြီ');calculate()}
+function loadYields(){let y=getYields();[['ypOil','ypCake','မြေပဲ'],['seOil','seCake','နှမ်း'],['soOil','soCake','ပဲပုပ်']].forEach(([a,b,m])=>{$(a).value=y[m][0];$(b).value=y[m][1]})}
+function calculate(){
+ let m=$('material').value,w=n('weight'),raw=n('rawPrice'),y=getYields()[m],oil=w*y[0]/100,cake=w*y[1]/100;
+ let rev=oil*n('oilPrice')+cake*n('cakePrice'),other=n('labor')+n('units')*n('unitRate')+n('diesel')+n('transport')+n('packing')+n('repair')+n('other');
+ let cost=raw*w+other,profit=rev-cost,be=(rev-other)/Math.max(w,1),max=(rev-other-n('target'))/Math.max(w,1);
+ last={date:new Date().toLocaleString(),material:m,weight:w,oil,cake,rev,cost,profit,be,max};
+ $('oilOut').textContent=oil.toFixed(2)+' ပိဿာ';$('cakeOut').textContent=cake.toFixed(2)+' ပိဿာ';$('revenue').textContent=fmt(rev);$('cost').textContent=fmt(cost);
+ $('profit').textContent=fmt(profit);$('profit').className=profit>=0?'good':'bad';$('breakEven').textContent=fmt(be)+' / ပိဿာ';$('maxPrice').textContent=fmt(max)+' / ပိဿာ';
+}
+function saveRecord(){calculate();let a=JSON.parse(localStorage.getItem('millHistory')||'[]');a.unshift({...last,rawPrice:n('rawPrice')});localStorage.setItem('millHistory',JSON.stringify(a));renderHistory();alert('မှတ်တမ်း သိမ်းပြီးပါပြီ')}
+function renderHistory(){let a=JSON.parse(localStorage.getItem('millHistory')||'[]');$('records').innerHTML=a.length?'<table><tr><th>ရက်စွဲ</th><th>အမျိုးအစား</th><th>အမြတ်/အရှုံး</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.material}</td><td>${fmt(x.profit)}</td></tr>`).join('')+'</table>':'မှတ်တမ်း မရှိသေးပါ'}
+function exportCSV(){let a=JSON.parse(localStorage.getItem('millHistory')||'[]');let rows=[['ရက်စွဲ','အမျိုးအစား','အလေးချိန်','ဆီ','ဖတ်','ဝင်ငွေ','ကုန်ကျ','အမြတ်','ဝယ်ဈေး'],...a.map(x=>[x.date,x.material,x.weight,x.oil,x.cake,x.rev,x.cost,x.profit,x.rawPrice])];let blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});let u=URL.createObjectURL(blob),a1=document.createElement('a');a1.href=u;a1.download='oil-mill-history.csv';a1.click();URL.revokeObjectURL(u)}
+function clearHistory(){if(confirm('မှတ်တမ်းအားလုံး ဖျက်မှာ သေချာပါသလား။')){localStorage.removeItem('millHistory');renderHistory()}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['calc','yield','history'].forEach(id=>$(id).hidden=id!==b.dataset.tab);if(b.dataset.tab==='history')renderHistory()});
+loadYields();calculate();document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',calculate));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script>
+</body></html>
